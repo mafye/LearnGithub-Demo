@@ -1,19 +1,486 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="zh-CN">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Login</title>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>用户登录</title>
+<style>
+  :root {
+    --bg-1: #ffd9c0;
+    --bg-2: #ffc2d1;
+    --bg-3: #e3c6f5;
+    --card-bg: #ffffff;
+    --ink: #3d2f3f;
+    --ink-soft: #7c6b7d;
+    --line: #e8dfe6;
+    --brand: #e8735a;
+    --brand-deep: #cf5539;
+    --danger: #d64545;
+    --success: #2f9e6b;
+    --ring: #f0a58f;
+  }
+
+  * { box-sizing: border-box; }
+
+  html, body { height: 100%; }
+
+  body {
+    margin: 0;
+    min-height: 100vh;
+    display: flex;
+    padding: 24px 16px;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC",
+                 "Hiragino Sans GB", "Microsoft YaHei", "Helvetica Neue", Arial, sans-serif;
+    color: var(--ink);
+    background: linear-gradient(135deg, var(--bg-1) 0%, var(--bg-2) 45%, var(--bg-3) 100%);
+    background-attachment: fixed;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  .card {
+    width: 100%;
+    max-width: 420px;
+    /* margin:auto 让卡片居中，且在内容高于视口时不会被裁掉顶部 */
+    margin: auto;
+    background: var(--card-bg);
+    border-radius: 20px;
+    padding: 36px 32px 30px;
+    box-shadow: 0 18px 40px rgba(120, 70, 80, 0.16),
+                0 2px 8px rgba(120, 70, 80, 0.06);
+    animation: rise .45s ease both;
+  }
+
+  @keyframes rise {
+    from { opacity: 0; transform: translateY(14px); }
+    to   { opacity: 1; transform: none; }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .card { animation: none; }
+  }
+
+  .brand {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+    margin-bottom: 18px;
+  }
+
+  .brand-mark {
+    width: 34px;
+    height: 34px;
+    border-radius: 50%;
+    background: linear-gradient(135deg, var(--brand), #f0a24a);
+    display: grid;
+    place-items: center;
+    color: #fff;
+    font-size: 17px;
+    font-weight: 700;
+  }
+
+  .brand-name {
+    font-size: 17px;
+    font-weight: 700;
+    letter-spacing: .5px;
+  }
+
+  h1 {
+    margin: 0 0 6px;
+    font-size: 24px;
+    text-align: center;
+    letter-spacing: .5px;
+  }
+
+  .subtitle {
+    margin: 0 0 26px;
+    text-align: center;
+    font-size: 14px;
+    color: var(--ink-soft);
+  }
+
+  .field { margin-bottom: 18px; }
+
+  label {
+    display: block;
+    margin-bottom: 7px;
+    font-size: 14px;
+    font-weight: 600;
+  }
+
+  .input-wrap { position: relative; }
+
+  input[type="email"],
+  input[type="password"] {
+    width: 100%;
+    padding: 13px 14px;
+    font-size: 15px;
+    font-family: inherit;
+    color: var(--ink);
+    background: #fdfafb;
+    border: 1.5px solid var(--line);
+    border-radius: 12px;
+    transition: border-color .18s ease, box-shadow .18s ease, background .18s ease;
+  }
+
+  input::placeholder { color: #b7a9b8; }
+
+  input:hover { border-color: #dbc9d6; }
+
+  input:focus {
+    outline: none;
+    background: #fff;
+    border-color: var(--brand);
+    box-shadow: 0 0 0 4px rgba(232, 115, 90, .18);
+  }
+
+  /* 键盘焦点环：仅键盘导航时显示，更清晰 */
+  input:focus-visible {
+    border-color: var(--brand-deep);
+    box-shadow: 0 0 0 4px var(--ring);
+  }
+
+  .field.invalid input {
+    border-color: var(--danger);
+    background: #fff8f8;
+  }
+
+  .field.invalid input:focus {
+    box-shadow: 0 0 0 4px rgba(214, 69, 69, .18);
+  }
+
+  .error {
+    display: none;
+    margin: 7px 0 0;
+    font-size: 13px;
+    color: var(--danger);
+    line-height: 1.4;
+  }
+
+  .error::before {
+    content: "⚠ ";
+  }
+
+  .field.invalid .error { display: block; }
+
+  .toggle {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin-top: 10px;
+    font-size: 13px;
+    color: var(--ink-soft);
+    cursor: pointer;
+    user-select: none;
+  }
+
+  .toggle input {
+    width: 16px;
+    height: 16px;
+    accent-color: var(--brand);
+    cursor: pointer;
+  }
+
+  .toggle input:focus-visible {
+    outline: 2px solid var(--brand-deep);
+    outline-offset: 2px;
+  }
+
+  .options {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    margin: 4px 0 22px;
+    font-size: 13px;
+  }
+
+  .remember {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    color: var(--ink-soft);
+    cursor: pointer;
+    user-select: none;
+  }
+
+  .remember input {
+    width: 16px;
+    height: 16px;
+    accent-color: var(--brand);
+    cursor: pointer;
+  }
+
+  .remember input:focus-visible {
+    outline: 2px solid var(--brand-deep);
+    outline-offset: 2px;
+  }
+
+  a.link {
+    color: var(--brand-deep);
+    text-decoration: none;
+    border-radius: 4px;
+  }
+
+  a.link:hover { text-decoration: underline; }
+
+  a.link:focus-visible {
+    outline: 2px solid var(--brand-deep);
+    outline-offset: 3px;
+  }
+
+  button.submit {
+    width: 100%;
+    padding: 13px 16px;
+    font-size: 16px;
+    font-family: inherit;
+    font-weight: 600;
+    color: #fff;
+    background: linear-gradient(135deg, var(--brand) 0%, #ef9060 100%);
+    border: none;
+    border-radius: 12px;
+    cursor: pointer;
+    transition: transform .12s ease, box-shadow .18s ease, filter .18s ease;
+    box-shadow: 0 6px 16px rgba(232, 115, 90, .32);
+  }
+
+  button.submit:hover {
+    filter: brightness(1.05);
+    box-shadow: 0 9px 20px rgba(232, 115, 90, .38);
+  }
+
+  button.submit:active { transform: translateY(1px); }
+
+  button.submit:focus-visible {
+    outline: 3px solid var(--brand-deep);
+    outline-offset: 3px;
+  }
+
+  .hint {
+    margin: 18px 0 0;
+    text-align: center;
+    font-size: 13px;
+    color: var(--ink-soft);
+  }
+
+  .hint a.link { margin-left: 4px; }
+
+  /* 结果提示条 */
+  .message {
+    display: none;
+    margin-top: 18px;
+    padding: 12px 14px;
+    border-radius: 12px;
+    font-size: 14px;
+    line-height: 1.5;
+  }
+
+  .message.show { display: block; }
+
+  .message.success {
+    color: #1f7a51;
+    background: #eaf8f1;
+    border: 1px solid #bfe8d4;
+  }
+
+  .message.success::before { content: "✓ "; font-weight: 700; }
+
+  .message.fail {
+    color: #a83232;
+    background: #fdf0f0;
+    border: 1px solid #f3cccc;
+  }
+
+  .message.fail::before { content: "✕ "; font-weight: 700; }
+
+  @media (max-width: 480px) {
+    .card { padding: 28px 20px 24px; border-radius: 16px; }
+    h1 { font-size: 21px; }
+    .subtitle { margin-bottom: 22px; font-size: 13px; }
+    input[type="email"], input[type="password"] { padding: 12px 13px; font-size: 16px; }
+    .options { flex-direction: column; align-items: flex-start; gap: 10px; }
+  }
+</style>
 </head>
 <body>
-    <button>使用 Google 账号登录</button>
-    <pre class="mermaid">
-  sequenceDiagram
-    Alice->>Server: POST /orders
-    Server-->>Alice: 201 Created
-</pre>
-<script type="module">
-  import 'https://cdn.jsdelivr.net/npm/mermaid@13/dist/mermaid.esm.min.mjs';
+
+<main class="card">
+  <div class="brand">
+    <span class="brand-mark" aria-hidden="true">温</span>
+    <span class="brand-name">暖岛</span>
+  </div>
+
+  <h1>欢迎回来</h1>
+  <p class="subtitle">登录你的账号，继续今天的旅程</p>
+
+  <form id="loginForm" novalidate>
+    <div class="field" id="emailField">
+      <label for="email">邮箱</label>
+      <div class="input-wrap">
+        <input
+          type="email"
+          id="email"
+          name="email"
+          placeholder="you@example.com"
+          autocomplete="email"
+          inputmode="email"
+          aria-describedby="emailError">
+      </div>
+      <p class="error" id="emailError" role="alert"></p>
+    </div>
+
+    <div class="field" id="passwordField">
+      <label for="password">密码</label>
+      <div class="input-wrap">
+        <input
+          type="password"
+          id="password"
+          name="password"
+          placeholder="请输入密码"
+          autocomplete="current-password"
+          aria-describedby="passwordError">
+      </div>
+      <p class="error" id="passwordError" role="alert"></p>
+      <label class="toggle">
+        <input type="checkbox" id="togglePassword">
+        <span>显示密码</span>
+      </label>
+    </div>
+
+    <div class="options">
+      <label class="remember">
+        <input type="checkbox" id="remember">
+        <span>记住我</span>
+      </label>
+      <a class="link" href="#" id="forgot">忘记密码？</a>
+    </div>
+
+    <button type="submit" class="submit">登 录</button>
+
+    <div class="message" id="formMessage" role="status" aria-live="polite"></div>
+
+    <p class="hint">还没有账号？<a class="link" href="#">立即注册</a></p>
+  </form>
+</main>
+
+<script>
+(function () {
+  "use strict";
+
+  var form = document.getElementById("loginForm");
+  var emailInput = document.getElementById("email");
+  var passwordInput = document.getElementById("password");
+  var emailField = document.getElementById("emailField");
+  var passwordField = document.getElementById("passwordField");
+  var emailError = document.getElementById("emailError");
+  var passwordError = document.getElementById("passwordError");
+  var messageBox = document.getElementById("formMessage");
+  var togglePassword = document.getElementById("togglePassword");
+
+  // 邮箱格式：本地部分@域名.顶级域
+  var EMAIL_RE = /^[^\s@]+@[^\s@.]+(\.[^\s@.]+)+$/;
+  var MIN_PASSWORD = 6;
+
+  function setFieldState(field, errorEl, message) {
+    if (message) {
+      field.classList.add("invalid");
+      errorEl.textContent = message;
+      field.querySelector("input").setAttribute("aria-invalid", "true");
+    } else {
+      field.classList.remove("invalid");
+      errorEl.textContent = "";
+      field.querySelector("input").removeAttribute("aria-invalid");
+    }
+  }
+
+  function validateEmail() {
+    var value = emailInput.value.trim();
+    if (!value) {
+      setFieldState(emailField, emailError, "请输入邮箱地址");
+      return false;
+    }
+    if (!EMAIL_RE.test(value)) {
+      setFieldState(emailField, emailError, "邮箱格式不正确，请检查是否包含 @ 和域名");
+      return false;
+    }
+    setFieldState(emailField, emailError, "");
+    return true;
+  }
+
+  function validatePassword() {
+    var value = passwordInput.value;
+    if (!value) {
+      setFieldState(passwordField, passwordError, "请输入密码");
+      return false;
+    }
+    if (value.length < MIN_PASSWORD) {
+      setFieldState(passwordField, passwordError, "密码至少需要 " + MIN_PASSWORD + " 位字符");
+      return false;
+    }
+    setFieldState(passwordField, passwordError, "");
+    return true;
+  }
+
+  // 失焦时提示，聚焦后即时纠错
+  emailInput.addEventListener("blur", validateEmail);
+  passwordInput.addEventListener("blur", validatePassword);
+
+  emailInput.addEventListener("input", function () {
+    if (emailField.classList.contains("invalid")) validateEmail();
+  });
+
+  passwordInput.addEventListener("input", function () {
+    if (passwordField.classList.contains("invalid")) validatePassword();
+  });
+
+  // 显示/隐藏密码
+  togglePassword.addEventListener("change", function () {
+    passwordInput.type = togglePassword.checked ? "text" : "password";
+    passwordInput.focus();
+  });
+
+  function showMessage(type, text) {
+    messageBox.className = "message show " + type;
+    messageBox.textContent = text;
+  }
+
+  function hideMessage() {
+    messageBox.className = "message";
+    messageBox.textContent = "";
+  }
+
+  form.addEventListener("submit", function (event) {
+    event.preventDefault(); // 纯前端模拟，不发起任何网络请求
+
+    var emailOk = validateEmail();
+    var passwordOk = validatePassword();
+
+    if (!emailOk || !passwordOk) {
+      hideMessage();
+      // 把焦点移到第一个出错的输入框，方便键盘用户修正
+      if (!emailOk) {
+        emailInput.focus();
+      } else {
+        passwordInput.focus();
+      }
+      return;
+    }
+
+    showMessage("success", "登录成功，欢迎回来，" + emailInput.value.trim() + "！");
+    form.reset();
+    setFieldState(emailField, emailError, "");
+    setFieldState(passwordField, passwordError, "");
+    togglePassword.checked = false;
+    passwordInput.type = "password";
+  });
+
+  // 演示用的占位链接，避免跳转到未知地址
+  document.getElementById("forgot").addEventListener("click", function (event) {
+    event.preventDefault();
+    showMessage("success", "演示页面：重置密码功能未接入。");
+  });
+})();
 </script>
+
 </body>
 </html>
